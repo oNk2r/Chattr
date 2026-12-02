@@ -16,23 +16,30 @@ export function ThemePresetPicker() {
   return (
     <Modal.Root state={modal}>
       <Modal.Trigger>
-        <Button variant="ghost" size="sm" isIconOnly className="text-foreground">
-          <Palette className="size-5" />
+        <Button
+          variant="ghost"
+          size="sm"
+          isIconOnly
+          className="text-foreground"
+          aria-label="Accent theme"
+          title="Accent theme"
+        >
+          <Palette className="size-5" aria-hidden />
         </Button>
       </Modal.Trigger>
 
       <Modal.Backdrop variant="opaque">
         <Modal.Container size="md" scroll="inside" placement="center">
-          <Modal.Dialog className="max-h-[85dvh] border border-white/10 bg-[#2a2a2c] text-foreground shadow-2xl">
-            <Modal.Header className="flex flex-row items-center justify-between gap-3 border-b border-white/10 pb-3">
-              <Modal.Heading className="text-lg font-semibold tracking-tight text-white">
+          <Modal.Dialog className="max-h-[85dvh] border border-border bg-background text-foreground shadow-2xl">
+            <Modal.Header className="flex flex-row items-center justify-between gap-3 border-b border-border pb-3">
+              <Modal.Heading className="text-lg font-semibold tracking-tight text-foreground">
                 Accent theme
               </Modal.Heading>
               <Modal.CloseTrigger />
             </Modal.Header>
 
             <Modal.Body className="isolate pt-4">
-              <p className="mb-4 text-sm text-zinc-400">
+              <p className="mb-4 text-sm text-muted">
                 HeroUI components use the accent color for primary actions and focus.
               </p>
               <div className="grid grid-cols-3 gap-4 sm:grid-cols-4">
@@ -44,16 +51,16 @@ export function ThemePresetPicker() {
                       type="button"
                       onClick={() => handleSelect(p.id)}
                       className={[
-                        "relative flex flex-col items-center gap-2 rounded-xl p-2 text-center transition-colors",
+                        "relative flex cursor-pointer flex-col items-center gap-2 rounded-xl p-2 text-center transition-colors",
                         selected
-                          ? "bg-white/10 ring-2 ring-accent ring-offset-2 ring-offset-[#2a2a2c]"
-                          : "hover:bg-white/6",
+                          ? "bg-surface ring-2 ring-accent ring-offset-2 ring-offset-background"
+                          : "hover:bg-surface/70",
                       ].join(" ")}
                       aria-pressed={selected}
                     >
                       <span className="relative">
                         <span
-                          className="block size-14 shrink-0 rounded-full shadow-md ring-1 ring-white/20"
+                          className="block size-14 shrink-0 rounded-full shadow-md ring-1 ring-border"
                           style={{ background: p.swatch }}
                         />
 
@@ -66,7 +73,7 @@ export function ThemePresetPicker() {
                       <span
                         className={[
                           "text-[11px] font-medium leading-tight",
-                          selected ? "text-white" : "text-zinc-400",
+                          selected ? "text-foreground" : "text-muted",
                         ].join(" ")}
                       >
                         {p.label}

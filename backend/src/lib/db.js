@@ -5,10 +5,10 @@ dotenv.config();
 
 async function connectDB() {
     try {
-        const mongoUri = process.env.MONGO_URL
+        const mongoUri = process.env.MONGO_URL || process.env.MONGO_URI;
 
         if (!mongoUri) {
-            throw new Error("MONGO_URI is not defined in environment variables");
+            throw new Error("MONGO_URL is not defined in environment variables");
         }
 
         await mongoose.connect(mongoUri);

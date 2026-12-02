@@ -6,9 +6,6 @@ function hasImageKitConfig() {
   return Boolean(process.env.IMAGEKIT_PRIVATE_KEY);
 }
 
-// originalName= "My Photo (1).png"
-// result: "chat-1749300000000-My_Photo__1_.png"
-// this helper makes a safe, unique filename for uploaded files.
 function createFileName(originalName = "upload") {
   const safeName = originalName.replace(/[^a-zA-Z0-9._-]/g, "_");
   return `chat-${Date.now()}-${safeName}`;
@@ -16,14 +13,21 @@ function createFileName(originalName = "upload") {
 
 async function uploadChatMedia(file) {
   const fileName = createFileName(file.originalname);
+  const isVisualMedia =
+    file.mimetype?.startsWith("image/") || file.mimetype?.startsWith("video/");
 
   const result = await imagekit.files.upload({
     file: await toFile(file.buffer, fileName, { type: file.mimetype }),
     fileName,
-    folder: "/chat",
+    folder: isVisualMedia ? "/chat" : "/chat/files",
   });
 
-  return result.url;
+  return {
+    url: result.url,
+    name: file.originalname || fileName,
+    size: file.size || 0,
+    mimeType: file.mimetype || "application/octet-stream",
+  };
 }
 
 export { uploadChatMedia, hasImageKitConfig };

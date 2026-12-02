@@ -8,9 +8,12 @@ function getSystemTheme() {
 }
 
 function readStoredTheme() {
-  const theme = localStorage.getItem("theme");
-  if (theme === "light" || theme === "dark") return theme;
-
+  try {
+    const theme = localStorage.getItem("theme");
+    if (theme === "light" || theme === "dark") return theme;
+  } catch {
+    // Ignore storage access errors in restricted environments
+  }
   return null;
 }
 
@@ -21,9 +24,12 @@ function applyDomTheme(theme) {
 }
 
 function readStoredThemePreset() {
-  const themePreset = localStorage.getItem("theme-preset");
-  if (themePreset && isValidThemePreset(themePreset)) return themePreset;
-
+  try {
+    const themePreset = localStorage.getItem("theme-preset");
+    if (themePreset && isValidThemePreset(themePreset)) return themePreset;
+  } catch {
+    // Ignore storage access errors in restricted environments
+  }
   return DEFAULT_THEME_PRESET_ID;
 }
 
@@ -43,8 +49,12 @@ export function ThemeProvider({ children }) {
 
   // this stores the theme and theme preset in local storage
   useEffect(() => {
-    localStorage.setItem("theme", theme);
-    localStorage.setItem("theme-preset", themePreset);
+    try {
+      localStorage.setItem("theme", theme);
+      localStorage.setItem("theme-preset", themePreset);
+    } catch {
+      // Ignore storage access errors in restricted environments
+    }
   }, [theme, themePreset]);
 
   const setTheme = (next) => setThemeState(next);

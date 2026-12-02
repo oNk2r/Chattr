@@ -1,6 +1,12 @@
 import axios from "axios";
 
 const getBaseUrl = () => {
+  const configuredUrl = import.meta.env.VITE_API_URL?.trim();
+  if (configuredUrl) {
+    const normalized = configuredUrl.replace(/\/+$/, "");
+    return normalized.endsWith("/api") ? normalized : `${normalized}/api`;
+  }
+
   if (import.meta.env.MODE === "development") {
     const protocol = window.location.protocol;
     const hostname = window.location.hostname;

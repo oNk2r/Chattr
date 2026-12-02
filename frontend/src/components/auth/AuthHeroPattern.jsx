@@ -31,12 +31,6 @@ export function AuthHeroPattern() {
         >
           <Butterfly className="size-9 drop-shadow-[0_2px_10px_rgba(236,72,153,0.5)]" />
         </div>
-
-        {/* Speech Bubble
-        <div className="absolute top-11 -right-3 rounded-lg bg-zinc-900/90 dark:bg-zinc-800/90 px-1.5 py-0.5 text-[9px] font-semibold text-white shadow-md backdrop-blur-xs transition-opacity duration-300">
-          <span className="hidden group-hover:inline">hola!</span>
-          <span className="inline group-hover:hidden">...</span>
-        </div> */}
       </div>
 
       <div

@@ -45,25 +45,23 @@ export function AuthActionPanel() {
           </div>
         </div>
 
-        {
-          <Button
-            fullWidth
-            size="lg"
-            variant="primary"
-            className={continueButtonClassName}
-            onPress={() => {
-              clerk.openSignIn({ fallbackRedirectUrl: AFTER_AUTH, forceRedirectUrl: AFTER_AUTH });
-            }}
-          >
-            <span className="relative z-1 flex items-center justify-center gap-2">
-              Continue
-              <ArrowRightIcon
-                className="size-4 transition-transform group-hover:translate-x-0.5"
-                aria-hidden
-              />
-            </span>
-          </Button>
-        }
+        <Button
+          fullWidth
+          size="lg"
+          variant="primary"
+          className={continueButtonClassName}
+          onPress={() => {
+            clerk.openSignIn({ fallbackRedirectUrl: AFTER_AUTH, forceRedirectUrl: AFTER_AUTH });
+          }}
+        >
+          <span className="relative z-1 flex items-center justify-center gap-2">
+            Continue
+            <ArrowRightIcon
+              className="size-4 transition-transform group-hover:translate-x-0.5"
+              aria-hidden
+            />
+          </span>
+        </Button>
 
         <div className="mt-8 flex items-center justify-center gap-2 border-t border-black/6 pt-6 text-[11px] text-[#8E8E93] dark:border-white/8 dark:text-[#636366]">
           <ShieldCheckIcon

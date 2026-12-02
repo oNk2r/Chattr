@@ -10,11 +10,11 @@ function WallpaperThumb({ wallpaper, selected, onSelect }) {
       type="button"
       onClick={() => onSelect(wallpaper.id)}
       className={[
-        "relative aspect-4/3 w-full overflow-hidden rounded-xl bg-zinc-900 contain-[layout]",
+        "relative aspect-4/3 w-full cursor-pointer overflow-hidden rounded-xl bg-surface contain-[layout]",
         selected
-          ? "outline-2 outline-offset-2 outline-white"
-          : "outline-1 outline-transparent hover:outline-white/45",
-        "focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-[#2a2a2c]",
+          ? "outline-2 outline-offset-2 outline-accent"
+          : "outline-1 outline-transparent hover:outline-foreground/35",
+        "focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background",
       ].join(" ")}
       aria-pressed={selected}
     >
@@ -35,7 +35,7 @@ function WallpaperThumb({ wallpaper, selected, onSelect }) {
         {wallpaper.label}
       </span>
       {selected ? (
-        <span className="absolute right-1.5 top-1.5 z-10 flex size-6 items-center justify-center rounded-full bg-white text-[#1a1a1c] shadow-md">
+        <span className="absolute right-1.5 top-1.5 z-10 flex size-6 items-center justify-center rounded-full bg-accent text-accent-foreground shadow-md">
           <Check className="size-3.5" strokeWidth={3} />
         </span>
       ) : null}
@@ -58,16 +58,23 @@ export function WallpaperPicker() {
   return (
     <Modal.Root state={modal}>
       <Modal.Trigger>
-        <Button variant="ghost" size="sm" isIconOnly className="text-foreground">
-          <ImageIcon className="size-5" />
+        <Button
+          variant="ghost"
+          size="sm"
+          isIconOnly
+          className="text-foreground"
+          aria-label="Backdrop wallpaper"
+          title="Backdrop wallpaper"
+        >
+          <ImageIcon className="size-5" aria-hidden />
         </Button>
       </Modal.Trigger>
 
       <Modal.Backdrop variant="opaque">
         <Modal.Container size="lg" scroll="inside" placement="center">
-          <Modal.Dialog className="max-h-[85dvh] border border-white/10 bg-[#2a2a2c] text-foreground shadow-2xl">
-            <Modal.Header className="flex flex-row items-center justify-between gap-3 border-b border-white/10 pb-3">
-              <Modal.Heading className="text-lg font-semibold tracking-tight text-white">
+          <Modal.Dialog className="max-h-[85dvh] border border-border bg-background text-foreground shadow-2xl">
+            <Modal.Header className="flex flex-row items-center justify-between gap-3 border-b border-border pb-3">
+              <Modal.Heading className="text-lg font-semibold tracking-tight text-foreground">
                 Backdrop
               </Modal.Heading>
               <Modal.CloseTrigger />
@@ -76,7 +83,7 @@ export function WallpaperPicker() {
             <Modal.Body className="isolate space-y-8 pt-4">
               {WALLPAPER_SECTIONS.map((section) => (
                 <section key={section.id} className="space-y-3">
-                  <h3 className="text-sm font-medium text-zinc-400">{section.title}</h3>
+                  <h3 className="text-sm font-medium text-muted">{section.title}</h3>
                   <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
                     {WALLPAPERS.filter((w) => w.category === section.id).map((w) => (
                       <WallpaperThumb

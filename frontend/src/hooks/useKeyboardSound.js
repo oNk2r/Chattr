@@ -1,17 +1,30 @@
-// audio setup
-const keyStrokeSounds = [
-  new Audio("/sounds/keystroke1.mp3"),
-  new Audio("/sounds/keystroke2.mp3"),
-  new Audio("/sounds/keystroke3.mp3"),
-  new Audio("/sounds/keystroke4.mp3"),
+const KEYSTROKE_PATHS = [
+  "/sounds/keystroke1.mp3",
+  "/sounds/keystroke2.mp3",
+  "/sounds/keystroke3.mp3",
+  "/sounds/keystroke4.mp3",
 ];
+
+let cachedSounds = null;
+
+function getKeyStrokeSounds() {
+  if (!cachedSounds) {
+    cachedSounds = KEYSTROKE_PATHS.map((src) => {
+      const audio = new Audio(src);
+      audio.preload = "auto";
+      return audio;
+    });
+  }
+  return cachedSounds;
+}
 
 function useKeyboardSound() {
   const playRandomKeyStrokeSound = () => {
-    const randomSound = keyStrokeSounds[Math.floor(Math.random() * keyStrokeSounds.length)];
+    const sounds = getKeyStrokeSounds();
+    const randomSound = sounds[Math.floor(Math.random() * sounds.length)];
 
-    randomSound.currentTime = 0; // this is for a better UX, def add this
-    randomSound.play().catch((error) => console.log("Audio play failed:", error));
+    randomSound.currentTime = 0;
+    randomSound.play().catch(() => {});
   };
 
   return { playRandomKeyStrokeSound };

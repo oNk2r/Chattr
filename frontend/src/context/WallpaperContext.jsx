@@ -5,9 +5,12 @@ import { WallpaperContext } from "./wallpaper";
 const STORAGE_KEY = "chat-wallpaper-id";
 
 function readStoredWallpaperId() {
-  const wallpaperId = localStorage.getItem(STORAGE_KEY);
-  if (wallpaperId) return wallpaperId;
-
+  try {
+    const wallpaperId = localStorage.getItem(STORAGE_KEY);
+    if (wallpaperId) return wallpaperId;
+  } catch {
+    // Ignore storage access errors in restricted environments
+  }
   return "sonoma-horizon";
 }
 
@@ -15,7 +18,11 @@ export function WallpaperProvider({ children }) {
   const [wallpaperId, setWallpaperIdState] = useState(readStoredWallpaperId);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, wallpaperId);
+    try {
+      localStorage.setItem(STORAGE_KEY, wallpaperId);
+    } catch {
+      // Ignore storage access errors in restricted environments
+    }
   }, [wallpaperId]);
 
   const wallpaper = getWallpaperById(wallpaperId);

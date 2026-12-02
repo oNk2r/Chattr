@@ -19,64 +19,70 @@ const heroImageClassName = [
 export function AuthHeroPanel() {
   const panelRef = useRef(null);
   const flapTimeoutRef = useRef(null);
+  const rafIdRef = useRef(null);
+  const lastXRef = useRef(undefined);
+  const lastFlipRef = useRef(-1);
 
-  // Clean up timeout on unmount
   useEffect(() => {
     return () => {
-      if (flapTimeoutRef.current) {
-        clearTimeout(flapTimeoutRef.current);
-      }
+      if (flapTimeoutRef.current) clearTimeout(flapTimeoutRef.current);
+      if (rafIdRef.current) cancelAnimationFrame(rafIdRef.current);
     };
   }, []);
 
   const handleMouseMove = (e) => {
-    if (!panelRef.current) return;
-    const rect = panelRef.current.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    
-    // Determine movement direction relative to previous position
-    let flip = -1;
-    if (panelRef.current.lastX !== undefined) {
-      if (x < panelRef.current.lastX - 1) {
-        flip = -1; // Moving left, face left (scaleX(-1))
-      } else if (x > panelRef.current.lastX + 1) {
-        flip = 1;  // Moving right, face right (scaleX(1))
-      } else {
-        flip = panelRef.current.lastFlip || -1;
+    const clientX = e.clientX;
+    const clientY = e.clientY;
+
+    if (rafIdRef.current) cancelAnimationFrame(rafIdRef.current);
+    rafIdRef.current = requestAnimationFrame(() => {
+      const panel = panelRef.current;
+      if (!panel) return;
+      const rect = panel.getBoundingClientRect();
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
+
+      let flip = lastFlipRef.current;
+      if (lastXRef.current !== undefined) {
+        if (x < lastXRef.current - 1) {
+          flip = -1;
+        } else if (x > lastXRef.current + 1) {
+          flip = 1;
+        }
       }
-    }
-    panelRef.current.lastX = x;
-    panelRef.current.lastFlip = flip;
+      lastXRef.current = x;
+      lastFlipRef.current = flip;
 
-    panelRef.current.style.setProperty("--mouse-x", `${x}px`);
-    panelRef.current.style.setProperty("--mouse-y", `${y}px`);
-    panelRef.current.style.setProperty("--butterfly-flip", `${flip}`);
+      panel.style.setProperty("--mouse-x", `${x}px`);
+      panel.style.setProperty("--mouse-y", `${y}px`);
+      panel.style.setProperty("--butterfly-flip", `${flip}`);
+      panel.style.setProperty("--flap-duration", "0.08s");
 
-    // Speed up wing flapping on mouse movement
-    panelRef.current.style.setProperty("--flap-duration", "0.08s");
-
-    if (flapTimeoutRef.current) {
-      clearTimeout(flapTimeoutRef.current);
-    }
-    flapTimeoutRef.current = setTimeout(() => {
-      if (panelRef.current) {
-        // Slow down to gentle resting flap
-        panelRef.current.style.setProperty("--flap-duration", "0.4s");
+      if (flapTimeoutRef.current) {
+        clearTimeout(flapTimeoutRef.current);
       }
-    }, 400);
+      flapTimeoutRef.current = setTimeout(() => {
+        if (panelRef.current) {
+          panelRef.current.style.setProperty("--flap-duration", "0.4s");
+        }
+      }, 400);
+    });
   };
 
   const handleMouseLeave = () => {
     if (flapTimeoutRef.current) {
       clearTimeout(flapTimeoutRef.current);
     }
+    if (rafIdRef.current) {
+      cancelAnimationFrame(rafIdRef.current);
+    }
     if (!panelRef.current) return;
     panelRef.current.style.setProperty("--mouse-x", "88%");
     panelRef.current.style.setProperty("--mouse-y", "85%");
     panelRef.current.style.setProperty("--butterfly-flip", "-1");
     panelRef.current.style.setProperty("--flap-duration", "0.4s");
-    panelRef.current.lastFlip = -1;
+    lastFlipRef.current = -1;
+    lastXRef.current = undefined;
   };
 
   return (

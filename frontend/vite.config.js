@@ -10,4 +10,17 @@ export default defineConfig({
     tailwindcss(),
     babel({ presets: [reactCompilerPreset()] })
   ],
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            { name: "vendor-react", test: /node_modules[\\/](react|react-dom|react-router)/ },
+            { name: "vendor-clerk", test: /node_modules[\\/]@clerk/ },
+            { name: "vendor-heroui", test: /node_modules[\\/]@heroui/ },
+          ],
+        },
+      },
+    },
+  },
 })

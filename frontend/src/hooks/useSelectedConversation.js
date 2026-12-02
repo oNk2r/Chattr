@@ -1,41 +1,86 @@
 import { useMediaQuery } from "./useMediaQuery";
-import { formatMessageTime } from "../lib/utils";
+import {
+  formatLastSeen,
+  formatMessageTime,
+  getConversationDisplay,
+  getDateKey,
+  getSenderId,
+} from "../lib/utils";
 import { useChatStore } from "../store/useChatStore";
 import { useAuthStore } from "../store/useAuthStore";
 
-// John Doe -> JD
-export function getInitials(name) {
+export function getInitials(name = "") {
   return name
     .split(" ")
     .filter(Boolean)
-    .map((namePart) => namePart[0])
+    .slice(0, 2)
+    .map((namePart) => namePart[0].toUpperCase())
     .join("");
 }
 
-// mapUserToConversation is an adapter — it converts the raw backend shapes (a user document + an array of message documents) into the clean view-model that the chat UI components expect to render.
+function mapConversationToView({ conversation, messages, authUser, onlineUsers, lastSeenMap }) {
+  const display = getConversationDisplay(conversation, authUser?._id);
+  const partner = display.partner;
 
-// Two transformations happen:
-// 1. Messages → UI messages
-// 2. User → peer
+  const onlineParticipantsCount = display.participants.filter(
+    (p) => String(p._id) !== String(authUser?._id) && onlineUsers.includes(p._id),
+  ).length;
 
-function mapUserToConversation({ user, messages, authUser, onlineUsers }) {
-  const mappedMessages = messages.map((message) => ({
-    id: message._id,
-    role: String(message.senderId) === String(authUser?._id) ? "me" : "them",
-    text: message.text || "",
-    time: formatMessageTime(message.createdAt),
-    imageUrl: message.image,
-    videoUrl: message.video,
-  }));
+  const isOnline = display.isGroup
+    ? onlineParticipantsCount > 0
+    : Boolean(partner?._id && onlineUsers.includes(partner._id));
+
+  const partnerLastSeen = partner?._id
+    ? lastSeenMap[partner._id] || partner.lastSeen
+    : null;
+
+  const statusText = display.isGroup
+    ? `${display.participants.length} members · ${onlineParticipantsCount + 1} online`
+    : isOnline
+      ? "Online"
+      : formatLastSeen(partnerLastSeen);
+
+  const mappedMessages = messages.map((message) => {
+    const senderId = getSenderId(message);
+    const isMe = String(senderId) === String(authUser?._id);
+    const senderObj =
+      typeof message.senderId === "object" && message.senderId !== null
+        ? message.senderId
+        : display.participants.find((p) => String(p._id) === senderId);
+
+    return {
+      id: message._id,
+      senderId,
+      senderName: senderObj?.fullName || "Unknown",
+      senderAvatar: senderObj?.profilePic || "",
+      senderInitials: getInitials(senderObj?.fullName || ""),
+      role: isMe ? "me" : "them",
+      text: message.text || "",
+      time: formatMessageTime(message.createdAt),
+      createdAt: message.createdAt,
+      dateKey: getDateKey(message.createdAt),
+      imageUrl: message.image,
+      videoUrl: message.video,
+      file: message.file || null,
+      status: message.status || "sent",
+      deliveredTo: message.deliveredTo || [],
+      readBy: message.readBy || [],
+    };
+  });
 
   return {
-    id: user._id,
+    id: conversation._id,
+    isGroup: Boolean(conversation.isGroup),
+    admins: conversation.admins || [],
+    participants: display.participants,
     peer: {
-      name: user.fullName,
-      subtitle: user.email,
-      isOnline: onlineUsers.includes(user._id),
-      avatarUrl: user.profilePic,
-      initials: getInitials(user.fullName),
+      id: partner?._id || conversation._id,
+      name: display.name,
+      subtitle: partner?.email || "",
+      statusText,
+      isOnline,
+      avatarUrl: display.avatarUrl,
+      initials: getInitials(display.name),
     },
     messages: mappedMessages,
   };
@@ -44,21 +89,26 @@ function mapUserToConversation({ user, messages, authUser, onlineUsers }) {
 export function useSelectedConversation() {
   const activeConversationId = useChatStore((state) => state.activeConversationId);
   const conversations = useChatStore((state) => state.conversations);
-  const users = useChatStore((state) => state.users);
   const messages = useChatStore((state) => state.messages);
 
   const authUser = useAuthStore((state) => state.authUser);
   const onlineUsers = useAuthStore((state) => state.onlineUsers);
+  const lastSeenMap = useAuthStore((state) => state.lastSeenMap);
 
   const isLargeScreen = useMediaQuery("(min-width: 1024px)");
 
-  const selectedUser = activeConversationId
-    ? users.find((user) => user._id === activeConversationId) ||
-      conversations.find((user) => user._id === activeConversationId)
+  const selectedConversation = activeConversationId
+    ? conversations.find((c) => c._id === activeConversationId) || null
     : null;
 
-  const activeConversation = selectedUser
-    ? mapUserToConversation({ user: selectedUser, messages, authUser, onlineUsers })
+  const activeConversation = selectedConversation
+    ? mapConversationToView({
+        conversation: selectedConversation,
+        messages,
+        authUser,
+        onlineUsers,
+        lastSeenMap,
+      })
     : null;
 
   return {
